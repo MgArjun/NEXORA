@@ -2094,13 +2094,13 @@ function etHud(label,val,txt){const h=$("ethud");h.innerHTML=`<b>${label}</b>${v
   if(n-tapT<280&&Math.abs(x-tapX)<.25&&(x<.35||x>.65)){const d=x<.5?-10:10;plSeek(Math.max(0,Math.min(plDur(),plTime()+d)));const f=$("etdb");f.textContent=d<0?"‹‹  10 s":"10 s  ››";f.style.left=d<0?"14%":"auto";f.style.right=d>0?"14%":"auto";f.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,offset:.25},{opacity:0,transform:"translateY(-6px)"}],{duration:650});tapT=0;return}
   tapT=n;tapX=x;const k=$("etk");k.classList.contains("on")&&!plPaused()&&ET.kind!=="listen"?k.classList.remove("on"):etShow()};gs.addEventListener("pointerup",up);gs.addEventListener("pointercancel",()=>{st=null})}
 /* room */
-function etHead(){$("etc").textContent="ROOM · "+ET.code;$("etstk").innerHTML=ET.mem.map((m,i)=>`<div class="ava" data-pid="${m.pid}" style="background:${g(m.n)}">${esc(ini(m.n))}</div>`).join("")+`<em>${ET.mem.length}/5</em>`;const b=$("etmic");b.innerHTML=ET.voice&&!ET.mic?CI.micx:CI.mic;b.classList.toggle("on",!!ET.voice&&!!ET.mic);b.classList.toggle("off",!!ET.voice&&!ET.mic)}
+function etHead(){$("etc").textContent="ROOM · "+ET.code;$("etstk").innerHTML=ET.mem.map((m,i)=>`<div class="ava" data-pid="${m.pid}" style="background:${g(m.n)}">${esc(ini(m.n))}</div>`).join("")+`<em>${ET.mem.length}</em>`;const b=$("etmic");b.innerHTML=ET.voice&&!ET.mic?CI.micx:CI.mic;b.classList.toggle("on",!!ET.voice&&!!ET.mic);b.classList.toggle("off",!!ET.voice&&!ET.mic)}
 function etPane(k){ET.pane=k;ET.sm=false;ET.sel.clear();[...$("ettabs").children].forEach(b=>b.classList.toggle("on",b.dataset.p===k));["chat","queue","saved","room"].forEach(p=>$("etp_"+p).classList.toggle("hide",p!==k));({chat:etChat,queue:etQueue,saved:etSaved,room:etRoom})[k]()}
 function etChat(){$("etx").innerHTML=ET.msgs.length?ET.msgs.map(m=>`<div class="m ${m.me?"out":"in"}">${m.me?"":`<b style="display:block;font-size:11px;opacity:.7">${esc(m.n)}</b>`}${esc(m.t)}</div>`).join(""):'<div class="empty" style="padding:18px">No messages yet.</div>';$("etx").scrollTop=1e9}
 function etQueue(){const l=ET.q,sm=ET.sm&&ET.pane==="queue";$("etp_queue").innerHTML=`${ET.cur?`<div class="sec">Now playing</div><div class="glist"><div class="gr"><span class="t"><b>${esc(ET.title||"Playing")}</b><small class="mono">${ET.kind==="listen"?"Audio":"Video"}</small></span></div></div>`:""}<div class="shd"><div class="sec" style="margin:16px 4px 10px">Up next · ${l.length}</div>${l.length?`<button class="gb" data-es="tog">${sm?"Done":"Select"}</button>`:""}</div>${l.length?`<div class="glist">${l.map((n,i)=>`<div class="gr"${sm?` data-eq="${i}"`:""}>${sm?`<span class="ck${ET.sel.has(i)?" on":""}"></span>`:""}<span class="t"><b>${esc(n.title||"Untitled")}</b></span>${sm?"":`<button class="ib" data-qd="${i}" aria-label="Remove">${IC.trash}</button>`}</div>`).join("")}</div>${sm?`<div class="ibar"><b>${ET.sel.size} selected</b><span style="flex:1"></span><button class="gb" data-es="all">All</button><button class="gb dg" data-es="del">Remove</button></div>`:'<button class="gb" data-qs="1" style="margin-top:12px">Skip to next</button>'}`:'<div class="empty" style="padding:22px">Nothing queued.<br><small>Add items from Saved.</small></div>'}`}
 function etSaved(){const f=ET.fav,sm=ET.sm&&ET.pane==="saved",l=FAV.filter(x=>x.kind===ET.kind&&(f==="all"||x.scope===f)),TY=["","Soothing","Vibe","Energetic","Bhakti"];ET.vis=l;
  $("etp_saved").innerHTML=`<div class="shd"><div class="seg" id="etfv2" style="flex:1;margin-right:10px">${["all","private","global"].map(k=>`<button data-f="${k}" class="${f===k?"on":""}">${k[0].toUpperCase()+k.slice(1)}</button>`).join("")}</div>${l.length?`<button class="gb" data-es="tog">${sm?"Done":"Select"}</button>`:""}</div>${l.length?`<div class="glist">${l.map(x=>`<div class="gr"${sm?` data-ef="${x.id}"`:""}>${sm?`<span class="ck${ET.sel.has(x.id)?" on":""}"></span>`:""}<span class="t"><b>${esc(x.title)}</b><small class="mono">${x.scope}${x.type?" · "+TY[x.type]:""}</small></span>${sm?"":`<button class="ib" data-fa="q:${x.id}" aria-label="Add to queue">${A('<path d="M12 5v14M5 12h14"/>')}</button><button class="gb pri" data-fa="p:${x.id}">Play</button>${favCan(x)?`<button class="ib" data-fa="d:${x.id}" aria-label="Remove">${IC.trash}</button>`:""}`}</div>`).join("")}</div>${sm?`<div class="ibar"><b>${ET.sel.size} selected</b><span style="flex:1"></span><button class="gb" data-es="all">All</button><button class="gb" data-es="priv">Private</button><button class="gb" data-es="glob">Global</button><button class="gb dg" data-es="del">Remove</button></div>`:""}`:'<div class="empty" style="padding:22px">Nothing saved yet.<br><small>Paste a link and tap the star.</small></div>'}`}
-function etRoom(){$("etp_room").innerHTML=`<div class="glist">${ET.mem.map((m,i)=>`<div class="gr"><div class="ava" data-pid="${m.pid}" style="background:${g(m.n)};width:42px;height:42px;font-size:14px;flex:none">${esc(ini(m.n))}</div><span class="t"><b>${esc(m.n)}${m.me?" (You)":""}</b><small class="mono">${m.host?"Host":"Member"}${m.v?((m.me?ET.mic:m.mic)?" · In voice":" · Muted"):""}</small></span>${!m.me&&ET.host?`${m.v?`<button class="gb" data-mm="${i}">${ET.mu[m.pid]?"Unmute":"Mute"}</button>`:""}<button class="ib" data-mr="${i}" aria-label="Remove">${IC.trash}</button>`:""}</div>`).join("")}${etInvRows()}${ET.mem.length+ET.inv.length<5?`<button class="gr" data-inv="1"><i>${A('<path d="M12 5v14M5 12h14"/>')}</i><span class="t"><b>Invite a friend</b></span></button>`:""}</div>
+function etRoom(){$("etp_room").innerHTML=`<div class="glist">${ET.mem.map((m,i)=>`<div class="gr"><div class="ava" data-pid="${m.pid}" style="background:${g(m.n)};width:42px;height:42px;font-size:14px;flex:none">${esc(ini(m.n))}</div><span class="t"><b>${esc(m.n)}${m.me?" (You)":""}</b><small class="mono">${m.host?"Host":"Member"}${m.v?((m.me?ET.mic:m.mic)?" · In voice":" · Muted"):""}</small></span>${!m.me&&ET.host?`${m.v?`<button class="gb" data-mm="${i}">${ET.mu[m.pid]?"Unmute":"Mute"}</button>`:""}<button class="ib" data-mr="${i}" aria-label="Remove">${IC.trash}</button>`:""}</div>`).join("")}${etInvRows()}${ET.mem.length+ET.inv.length<1e9?`<button class="gr" data-inv="1"><i>${A('<path d="M12 5v14M5 12h14"/>')}</i><span class="t"><b>Invite a friend</b></span></button>`:""}</div>
  <div class="sec">Voice</div><div class="glist"><div class="gr"><span class="t"><b>Voice chat</b><small>Join or leave any time. The host can mute anyone.</small></span><button class="tg ${ET.voice?"on":""}" data-voice="1" aria-label="Voice chat"></button></div></div>
  <div class="sec">Who controls playback</div><div class="seg" id="etcm"><button data-c="all" class="${ET.ctl==="all"?"on":""}">Everyone</button><button data-c="host" class="${ET.ctl==="host"?"on":""}">Host only</button></div>
  <button class="gr dang etlv" data-leave="1"><span class="t"><b>Leave room</b></span></button>`}
@@ -2109,7 +2109,7 @@ function etClear(){etKill();etCover(9);const v=$("etv");v.pause();v.removeAttrib
 function etClose(){etLeave();$("et").classList.remove("on");$("et").classList.remove("zw");document.querySelector("#et .ett b").textContent="Enjoy Together";etClear()}
 function etInvite(){const l=U.filter(u=>!BL.includes(u.id)&&!ET.mem.some(m=>m.pid&&m.pid===u.pid)&&!ET.inv.some(x=>x.pid===u.pid)).sort((a,b)=>b.on-a.on);
  sheet(`<h3>Invite to the room</h3>${l.length?l.map(u=>`<div class="pr2"><div class="ava" style="background:${g(u.n)};width:42px;height:42px;font-size:14px">${esc(ini(u.n))}</div><div class="t"><b>${esc(u.n)}</b><small>${u.on?"Online":"Offline"}</small></div><button class="pri" style="height:36px;padding:0 16px;border-radius:18px;font-size:13px" data-iv="${u.id}">Invite</button></div>`).join(""):'<div class="empty">Everyone is already here.</div>'}`);
- $("sh").onclick=ev=>{const b=ev.target.closest("[data-iv]");if(!b)return;const u=U.find(x=>x.id==b.dataset.iv);if(!u||ET.mem.length>=5)return;etInviteTo(u);closeS();ts("Invite sent to "+u.n.split(" ")[0])}}
+ $("sh").onclick=ev=>{const b=ev.target.closest("[data-iv]");if(!b)return;const u=U.find(x=>x.id==b.dataset.iv);if(!u||ET.mem.length>=1e9)return;etInviteTo(u);closeS();ts("Invite sent to "+u.n.split(" ")[0])}}
 
 const ETI=()=>[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}].concat(CL_TURN);
 function etCan(){return !ET.ch||ET.rx||ET.ctl==="all"||!!ET.host}
@@ -2136,7 +2136,7 @@ function etLeave(){clearInterval(ET.hb);etVoiceOff();ET.voice=0;ET.mic=0;ET.hm=0
 function etSync(){if(!ET.ch)return;const st=ET.ch.presenceState(),live=[];for(const k in st){const x=st[k][st[k].length-1];if(x&&x.pid)live.push(x)}
  live.sort((a,b)=>(a.j||0)-(b.j||0));
  if(live.some(x=>x.host))ET.hseen=1;if(ET.hseen&&live.length&&!live.some(x=>x.host)&&live[0].pid===ET.pid&&!ET.host&&!ET.hid){ET.host=1;etPresence();ts("You are the host now")}
- if(live.findIndex(x=>x.pid===ET.pid)>=5){ts("This room is full");etClose();return}
+ if(live.findIndex(x=>x.pid===ET.pid)>=1e9){ts("This room is full");etClose();return}
  ET.inv=ET.inv.filter(x=>!live.some(l=>l.pid===x.pid)&&Date.now()-x.t<60000);
  ET.mem=live.slice().sort((a,b)=>(b.host?1:0)-(a.host?1:0)||(a.j||0)-(b.j||0)).map(l=>({n:((clCtx().byPid||{})[l.pid]||{}).n||l.n||"Friend",pid:l.pid,host:!!l.host,v:!!l.v,mic:!!l.mic,me:l.pid===ET.pid}));
  if(!live.some(l=>l.pid===ET.pid))ET.mem.unshift({n:MY.name,pid:ET.pid,host:!!ET.host,v:!!ET.voice,mic:!!ET.mic,me:true});
@@ -2469,7 +2469,7 @@ function ytDraw(){const p=$("etp_yt");
    if(t.closest("#ytgo"))return go();
    if(b=t.closest("[data-yc]")){YL=b.dataset.yc;ytChips();$("ytq").value="";return ytSearch(YCQ[YL])}
    if(t.closest("#ytst"))return $("etst").click();if(t.closest("#ytst"))return $("etst").click();if(t.closest("#ytsz")){const s=$("etg").classList.toggle("sm");return ts(s?"Small player":"Large player")}
-   if(t.closest("#ytiv")){if(ET.mem.length+ET.inv.length>=5)return ts("Room is full");return etInvite()}
+   if(t.closest("#ytiv")){if(ET.mem.length+ET.inv.length>=1e9)return ts("Room is full");return etInvite()}
    if(b=t.closest("[data-yf]")){const v=YR.find(x=>x.id===b.dataset.yf);if(v)ytFav(v);return}
    if(b=t.closest("[data-yq]")){const v=YR.find(x=>x.id===b.dataset.yq);if(!v)return;ET.q.push({src:{t:"yt",id:v.id},title:v.t});etTx({t:"q",q:ET.q});return ts("Added to queue")}
    if(b=t.closest("[data-yp]")){const v=YR.find(x=>x.id===b.dataset.yp);if(v)ytPlay(v.id,v.t)}});
@@ -5973,6 +5973,51 @@ setInterval(function(){
   if(b.dataset.m===m)return;b.dataset.m=m;b.innerHTML=(con&&!VC.mic)?CI.micx:CI.mic})},200);
 })()}catch(e){console.error('ZNX PZ2',e)}
 ;(function(){var W={sg:"",t:0};setInterval(function(){try{if(!UO||!UO.s||document.hidden||UO.net||!document.getElementById("uoR")){W.sg="";return}var s=UO.s;if(s.phase==="over"){W.sg="";return}var sg=s.turn+"|"+s.phase+"|"+s.hands.map(function(h){return h.length}).join(",")+"|"+s.disc.length+"|"+(s.drawn==null?"":s.drawn)+"|"+UO.busy+"|"+(UO.cover?1:0);if(sg!==W.sg){W.sg=sg;W.t=Date.now();return}var a=Date.now()-W.t;if(s.bots[s.turn]&&!UO.pn&&!UO.cover){if(a>9000&&UO.busy){UO.busy=0;W.t=Date.now();uoDraw();uoNext();return}if(a>5000&&!UO.busy){W.t=Date.now();clearTimeout(UO.tm);uoBot()}}}catch(e){}},1000)})();;(function(){var k="",t=0;setInterval(function(){try{if(!T||T.mode!=="bot"||T.over||T.turn!=="O"||tab!=="play"){k="";return}var s=T.b.join("")+"|"+T.turn;if(s!==k){k=s;t=Date.now();return}if(Date.now()-t>3500){t=Date.now();var m=tBot();if(m!=null)tPlace(m)}}catch(e){}},1000)})();
+
+/*ZNX-SYNCROOM-V1*/
+try{(function(){
+var D=document,ps=function(){return ST2.psync!==0},rt=0;
+var yt=function(){return P2.kind==="yt"&&P2.yt&&P2.yt.getPlayerState?P2.yt:null};
+function rate(r,ms){var y=yt();try{if(y)y.setPlaybackRate(r);else $("etv").playbackRate=r}catch(e){}clearTimeout(rt);if(r!==1)rt=setTimeout(function(){try{var z=yt();if(z)z.setPlaybackRate(1);else $("etv").playbackRate=1}catch(e){}},ms)}
+function hb(m){
+ if(!P2.kind)return;
+ var dl=ET.rtt<1e9?Math.max(0,Math.min(1.5,(Date.now()+ET.off-m.w)/1000)):.25,tg=(m.at||0)+dl,y=yt();
+ if(y){var s=y.getPlayerState();if(s!==1&&s!==3){try{y.playVideo()}catch(e){}return}if(s===3)return}
+ else if($("etv").paused){ET.rx=1;try{plToggle()}finally{ET.rx=0}}
+ var d=tg-plTime(),a=Math.abs(d);
+ if(a>1){try{y?y.seekTo(tg+.2,true):($("etv").currentTime=tg)}catch(e){}return}
+ if(a>.04){var k=y?(d>0?1.25:.75):(1+Math.max(-.1,Math.min(.1,d*.6)));rate(k,y?Math.min(1500,a/.25*1000):Math.min(2000,a/Math.abs(k-1)*1000))}}
+var _g=etGot;
+etGot=function(m,v){if(ps()&&m&&m.t==="hb"&&typeof m.w==="number"&&m.from!==ET.pid){var f=ET.mem.find(function(x){return x.pid===m.from});if(f&&f.host&&!ET.host)hb(m);return}return _g.apply(this,arguments)};
+setInterval(function(){if(ps()&&ET.host&&ET.ch&&ET.live&&P2.kind&&!plPaused())etRaw({t:"hb",at:plTime(),w:Date.now()})},500);
+/* speaker roles (direct links and device files) */
+function graph(v){if(v._zr)return v._zr;var ac=vcAc();if(!ac)return null;
+ try{var s=ac.createMediaElementSource(v),hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter(),pn=ac.createStereoPanner(),cm=ac.createDynamicsCompressor();
+  hp.type="highpass";lp.type="lowpass";s.connect(hp);hp.connect(lp);lp.connect(pn);pn.connect(cm);cm.connect(ac.destination);return v._zr={hp:hp,lp:lp,pn:pn}}catch(e){return null}}
+function role(){var r=ST2.role||"full",v=$("etv");if(!v||P2.kind!=="file")return;
+ var ok=/^blob:/.test(v.currentSrc||v.src||"")||v.crossOrigin==="anonymous";
+ if(!ok||(r==="full"&&!v._zr))return;var g=graph(v);if(!g)return;
+ g.hp.frequency.value=r==="treble"?2200:10;g.lp.frequency.value=r==="bass"?180:22000;g.pn.pan.value=r==="left"?-1:r==="right"?1:0}
+setInterval(function(){if($("et").classList.contains("on"))try{role()}catch(e){}},1500);
+var _l=etLoad;
+etLoad=async function(src,t){var v=$("etv");
+ if(src&&src.t==="url"&&!/^blob:/.test(src.url||"")){
+  if(v._zr){var n=D.createElement("video");n.id="etv";n.setAttribute("playsinline","");n.style.cssText=v.style.cssText;try{v.pause()}catch(e){}v.replaceWith(n);v=n}
+  v.crossOrigin="anonymous";
+  v.onerror=function(){if(v.crossOrigin&&!v._zr){v.removeAttribute("crossorigin");var u=v.src;v.src=u;v.play().catch(function(){})}}}
+ return _l.apply(this,arguments)};
+/* room screen: new section */
+var CH=[["full","Full"],["left","Left"],["right","Right"],["bass","Bass"],["treble","Treble"]];
+var _r=etRoom;
+etRoom=function(){_r.apply(this,arguments);var p=$("etp_room"),lv=p&&p.querySelector("[data-leave]");if(!lv||p.querySelector("[data-zps]"))return;var R=ST2.role||"full";
+ lv.insertAdjacentHTML("beforebegin",'<div class="sec">Sync</div><div class="glist"><div class="gr"><span class="t"><b>Party sync</b><small>All phones play together, within about 0.1 s</small></span><button class="tg'+(ps()?" on":"")+'" data-zps="1" aria-label="Party sync"></button></div><button class="gr" data-zsn="1"><span class="t"><b>Sync now</b><small>If this phone is a bit off, tap once</small></span></button></div><div class="sec">My speaker role</div><div class="chips" data-noswipe>'+CH.map(function(c){return '<button data-zrole="'+c[0]+'" class="'+(R===c[0]?"on":"")+'">'+c[1]+'</button>'}).join("")+'</div><p class="note">Left, Right, Bass and Treble work with direct video or audio links. YouTube plays full sound, but timing sync works for it too.</p>')};
+$("et").addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-zps],[data-zsn],[data-zrole]");if(!t)return;
+ if(t.dataset.zps){ST2.psync=ps()?0:1;sv2();t.classList.toggle("on",ps());ts(ps()?"Party sync on":"Party sync off");return}
+ if(t.dataset.zsn){if(ET.host){etRaw({t:"hb",at:plTime(),w:Date.now()})}else{ET.got=0;etRaw({t:"hello"})}ts("Syncing...");return}
+ ST2.role=t.dataset.zrole;sv2();[].forEach.call(t.parentNode.children,function(x){x.classList.toggle("on",x===t)});
+ if(P2.kind==="yt")ts("YouTube plays full sound only");else{try{role()}catch(x){}ts("Role: "+t.textContent)}});
+})()}catch(err){console.error("ZNX syncroom",err)}
+
 /*ZNX-SYNC1*/;(function PATCH_A(){
  var D=document,SK="znx_rs";
  var $$=function(i){return D.getElementById(i)};
