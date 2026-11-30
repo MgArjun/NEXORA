@@ -5051,43 +5051,7 @@ function tick(){if(ov||!ready())return;if(need())open()}
 try{var _e=enter;enter=function(){var r=_e.apply(this,arguments);try{tick()}catch(x){}return r}}catch(e){}
 setInterval(function(){try{tick()}catch(e){}},1200);
 })()}catch(err){console.error("ZNX gate",err)}
-/*ZNX-ONB-V1*/
-try{(function(){
-var D=document,shown=0,GB=/^(guest|nexora user|user)$/i,R=[Math.floor(10+Math.random()*90),Math.floor(100+Math.random()*900),Math.floor(1000+Math.random()*9000)];
-function ctx(){return window.znxCtx?window.znxCtx():{}}
-function need(){var n=String(MY.name||"").trim();return !n||GB.test(n)||/^nx_/i.test(MY.user||"")}
-function slug(n){var s=String(n).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,14);return s.length>=3?s:"user"}
-function sug(n){var b=slug(n),a=[b,b+R[0],b+"_"+R[1],b+R[2]];return a.filter(function(x,i){return /^[a-z0-9_]{3,20}$/.test(x)&&a.indexOf(x)===i}).slice(0,4)}
-function open(){
- shown=1;var ov=D.createElement("div");ov.id="znxOnb";
- ov.style.cssText="position:fixed;inset:0;z-index:97;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(70% 45% at 50% 18%,rgba(124,108,255,.30),transparent 70%),var(--bg)";
- ov.innerHTML='<div style="width:min(400px,100%);display:grid;gap:12px"><h2 style="margin:0;font-size:26px;letter-spacing:-.04em">Set up your profile</h2><p class="note" style="margin:0">Enter your name. You can change your username later in Me > Account.</p><div class="fld"><label>Name</label><input id="onN" maxlength="30" autocomplete="name"></div><div class="fld"><label>Username</label><input id="onU" maxlength="20" autocapitalize="off" autocomplete="off" placeholder="username"></div><div class="chips" id="onS" style="flex-wrap:wrap"></div><div id="onM" class="note" style="min-height:18px;color:#e5675f"></div><button class="pri" id="onG" style="width:100%">Continue</button></div>';
- D.body.appendChild(ov);
- var N=D.getElementById("onN"),U=D.getElementById("onU"),S=D.getElementById("onS"),M=D.getElementById("onM"),G=D.getElementById("onG");
- N.value=GB.test(String(MY.name||"").trim())?"":String(MY.name||"");
- function paint(){var n=N.value.trim();S.innerHTML=n.length>=2?sug(n).map(function(x){return '<button data-s="'+x+'">@'+x+'</button>'}).join(""):""}
- function msg(t){M.textContent=t}
- paint();N.addEventListener("input",function(){paint();msg("")});
- S.addEventListener("click",function(e){var b=e.target.closest("[data-s]");if(b){U.value=b.dataset.s;msg("")}});
- U.addEventListener("keydown",function(e){if(e.key==="Enter")G.click()});
- G.onclick=async function(){
-  var n=N.value.trim(),u=U.value.trim().toLowerCase().replace(/^@/,""),c=ctx();
-  if(n.length<2)return msg("Name needs 2+ letters.");
-  if(GB.test(n))return msg("Enter your real name.");
-  if(!/^[a-z0-9_]{3,20}$/.test(u))return msg("Username: 3-20 chars, a-z, 0-9, _");
-  if(/^nx_/i.test(u))return msg("This username is not allowed.");
-  if(!c.sb)return msg("Not connected yet.");
-  G.disabled=true;msg("");
-  var r;try{r=await c.sb.rpc("nexora_set_username",{new_username:u,new_display_name:n})}catch(e){r={error:e}}
-  var er=(r&&r.error&&r.error.message)||(r&&r.data&&r.data.error)||"";
-  if(er){G.disabled=false;return msg(/duplicate|already|taken|unique/i.test(er)?"Username already taken.":String(er).slice(0,90))}
-  Object.assign(MY,{name:n,user:u});try{top2()}catch(e){}
-  ov.remove();ts("Profile ready");try{localStorage.setItem("znx_onb_"+c.pid,"1")}catch(e){}try{c.sb.auth.updateUser({data:{onb:1}})}catch(e){}
-  try{if(tab==="me")show("me")}catch(e){}
- };
- setTimeout(function(){(N.value?U:N).focus()},300)}
-var chk=0;setInterval(function(){if(1||shown||chk)return;var c=ctx(),a=D.getElementById("app");if(!c.pid||!MY.uid||!a||a.classList.contains("hide"))return;chk=1;var key="znx_onb_"+c.pid;try{if(localStorage.getItem(key)){shown=1;return}}catch(e){}c.sb.auth.getUser().then(function(r){var u=r&&r.data&&r.data.user;if(!u){chk=0;return}var md=u.user_metadata||{},fresh=Date.now()-Date.parse(u.created_at)<864e5;if(md.onb||!fresh||!need()){shown=1;try{localStorage.setItem(key,"1")}catch(e){}return}open()},function(){chk=0})},1000);
-})()}catch(e){console.error("ZNX onboarding",e)}
+
 
 
 
@@ -8169,4 +8133,6 @@ gs.addEventListener("pointerdown",function(){gs.classList.add("ld");clearTimeout
 if(m)new MutationObserver(function(){var s=(m.textContent||"").trim(),bad=!!s&&!/\.\.\.$/.test(s);m.classList.toggle("zerr",bad);if(bad)gs.classList.remove("ld")}).observe(m,{childList:true,characterData:true,subtree:true});
 }catch(e){console.error("ZNX guest button",e)}})();</script>
 <style id="znx-pl-css">#znxErr{display:none!important}</style>
+
+<script id="znx-voice-v1">(function(){try{var D=document,SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null;var st=D.createElement("style");st.textContent="#ytmic.on{color:#e5675f;animation:zvp 1s ease-in-out infinite}@keyframes zvp{50%{transform:scale(1.18)}}";D.head.appendChild(st);function T(m){var t=D.getElementById("ts");if(!t)return;t.textContent=m;t.classList.add("on");clearTimeout(T.t);T.t=setTimeout(function(){t.classList.remove("on")},2200)}function listen(){var b=D.getElementById("ytmic"),q=D.getElementById("ytq"),g=D.getElementById("ytgo");if(!SR)return T("Voice search is not supported in this browser");if(rec){try{rec.stop()}catch(e){}return}var r=new SR(),fin="";rec=r;r.lang="en-IN";r.interimResults=true;r.maxAlternatives=1;r.onstart=function(){b.classList.add("on");T("Listening...")};r.onresult=function(e){var s="";fin="";for(var i=0;i<e.results.length;i++){s+=e.results[i][0].transcript;if(e.results[i].isFinal)fin=s}if(q)q.value=s};r.onerror=function(e){var m=e.error==="not-allowed"||e.error==="service-not-allowed"?"Allow the microphone to use voice search":e.error==="no-speech"?"Did not hear anything":e.error==="network"?"No internet for voice search":"Voice search failed";T(m)};r.onend=function(){b.classList.remove("on");rec=null;if(fin&&q&&q.value.trim().length>1&&g)g.click()};try{r.start()}catch(e){rec=null;b.classList.remove("on")}}function add(){var g=D.getElementById("ytgo");if(!g||D.getElementById("ytmic"))return;var b=D.createElement("button");b.type="button";b.className="ib";b.id="ytmic";b.setAttribute("aria-label","Voice search");b.innerHTML='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>';b.onclick=listen;g.parentNode.insertBefore(b,g)}var q=0;new MutationObserver(function(){if(!q)q=requestAnimationFrame(function(){q=0;add()})}).observe(D.body,{childList:true,subtree:true});add()}catch(e){console.error("ZNX voice",e)}})();</script>
 </body></html>
